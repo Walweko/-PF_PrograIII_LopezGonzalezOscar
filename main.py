@@ -1,21 +1,32 @@
-import aaa.modelo as modelo
+import modelo 
+import os
+from tensorflow import keras
+import tensorflow as tf
 
-# CREAR EL ENTORNO VIRTUAL (si o si esta version)
-# python -m venv .venv
 
-# Habilitar el entorno virtual (en Windows)
-# .venv\Scripts\activate   <-- Nota: Corregí el comando de activación para Windows
-# En Mac/Linux sería: source .venv/bin/activate
+Ruta_modelo="modelo_entrenado.keras"
 
-# Instalar las dependencias (pip install tensorflow numpy)
+def guardar_modelo(modelo_entrenado, ruta=Ruta_modelo):
+    modelo_entrenado.save(ruta)
+    print(f"Modelo guardado en {os.path.abspath(ruta)}")
+
+def cargar_modelo(ruta=Ruta_modelo):
+    if os.path.exists(ruta):
+        print(f"Cargando modelo desde {os.path.abspath(ruta)}")
+        return tf.keras.models.load_model(ruta)
+    return None
+
+
+
 
 def prediccion(modelo_entrenado):
     resultado = modelo_entrenado.predict([100.0])
     print(f"La temperatura 100.0°C es igual a {resultado[0][0]:.2f}°F")
 
 if __name__ == "__main__":
-    modelo_red_neuronal, historial = modelo.entrenar_modelo()
-    # graficas.graficas(historial)
-    
-    # Aquí es donde le pasamos el 'modelo' en lugar del 'historial'
-    prediccion(modelo_red_neuronal)
+    modelo_entrenado = cargar_modelo()
+
+    if modelo_entrenado is None:
+        print("No hay modelo guarda. Entrenando...")
+        modelo_entrenado, historial = modelo.entrenar_modelo()
+        guardar_modelo(modelo_entrenado)
